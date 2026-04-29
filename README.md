@@ -1,269 +1,286 @@
-# 📖 Documentation Drift Detector
+<div align="center">
 
-> Automatically detect when your documentation has drifted out of sync with your codebase.
+# 🔍 Documentation Drift Detector
 
-A Claude skill that enables **Claude to scan, detect, and optionally fix mismatches between your code and its documentation** — including stale references in READMEs, outdated code examples, broken docstrings, orphaned sections, and undocumented public APIs. It treats documentation as a living contract, not a museum of past decisions.
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge)](https://opensource.org/licenses/MIT)
+[![Version](https://img.shields.io/badge/Version-1.0.0-blue?style=for-the-badge&logo=semver)](https://github.com/Zarl-prog/doc-drift-detector/releases)
+[![Made with Claude](https://img.shields.io/badge/Made%20with-Claude%20Sonnet%204-blueviolet?style=for-the-badge&logo=anthropic)](https://www.anthropic.com)
+[![Python](https://img.shields.io/badge/Python-3.8%2B-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
+[![Stars](https://img.shields.io/github/stars/Zarl-prog/doc-drift-detector?style=for-the-badge&logo=github&color=gold)](https://github.com/Zarl-prog/doc-drift-detector/stargazers)
 
----
+<br/>
 
-## 📋 Table of Contents
+### 🚀 *Catch documentation rot before it catches you.*
 
-- [Overview](#overview)
-- [When This Skill Triggers](#when-this-skill-triggers)
-- [Folder Structure](#folder-structure)
-- [Installation](#installation)
-- [Usage](#usage)
-- [What It Detects](#what-it-detects)
-- [Examples](#examples)
-- [Dependencies](#dependencies)
-- [Contributing](#contributing)
-- [License](#license)
+**A Claude-powered skill that scans, detects, and fixes mismatches between your code and its documentation — automatically.**
 
----
+<br/>
 
-## Overview
+[🚀 Quick Start](#-quick-install) · [✨ Features](#-features) · [🧠 How It Works](#-how-it-works) · [💬 Example Prompts](#-example-prompts) · [🤝 Contributing](#-contributing)
 
-Documentation rot is invisible until it causes real problems — a new developer copies an example from the README and it fails, an API consumer trusts outdated parameter docs, or an entire onboarding section describes features that were removed months ago.
-
-This skill gives Claude a systematic, four-phase process for detecting documentation-code mismatches:
-
-1. **Discovery** — Scan the repo for documentation and code assets
-2. **Cross-Reference Matching** — Build a mapping between documentation claims and code reality
-3. **Drift Classification** — Assign severity scores (Critical / High / Medium / Low)
-4. **Report Generation** — Output structured drift reports with proposed fixes
-
-It catches six categories of drift: stale references, outdated examples, missing documentation, contradictory docs, orphaned documentation, and version mismatches.
+<br/>
 
 ---
 
-## When This Skill Triggers
+</div>
 
-- User asks "is the documentation up to date?" or runs `/doc-drift`
-- Code was just modified — check if documentation needs updates
-- Before creating a PR — verify docs match implementation
-- During onboarding audits — assess documentation health
-- After major refactors — detect broken references and outdated examples
-- User asks to scan specific files or directories for documentation accuracy
+## 📖 What Is Documentation Drift?
+
+Documentation drift happens when code evolves but its documentation doesn't keep up. This leads to:
+
+- 📄 **Stale READMEs** with outdated installation steps or API references
+- 💥 **Broken code examples** that no longer compile or run correctly
+- 🕳️ **Orphaned sections** describing features that no longer exist
+- 🔇 **Undocumented public APIs** that leave developers guessing
+- 🐛 **Misleading docstrings** that describe old behavior
+
+**Documentation Drift Detector** gives Claude the ability to catch all of these — and optionally fix them — in seconds.
+
+<br/>
 
 ---
 
-## Folder Structure
+## ⚡ Quick Install
+
+```bash
+# Clone the repository
+git clone https://github.com/Zarl-prog/doc-drift-detector.git
+cd doc-drift-detector
+
+# Install dependencies
+pip install -r requirements.txt
+
+# Add the skill to Claude
+cp skill.md ~/.claude/skills/doc-drift-detector.md
+```
+
+> **Requires:** Python 3.8+, Claude Sonnet 4+, Git 2.0+ *(optional, for git-diff scanning)*
+
+<br/>
+
+---
+
+## ✨ Features
+
+| Feature | Description | Status |
+|--------|-------------|--------|
+| ✅ **README Drift Detection** | Finds stale install steps, outdated badges, broken links | Stable |
+| ✅ **Docstring Validator** | Checks function signatures against their docstrings | Stable |
+| ✅ **Code Example Auditor** | Verifies code blocks in docs still reflect real code | Stable |
+| ✅ **Orphaned Section Finder** | Detects docs for features that no longer exist | Stable |
+| ✅ **Undocumented API Scanner** | Surfaces public functions/classes with no docs | Stable |
+| ✅ **Auto-Fix Mode** | Rewrites stale docs using Claude — with your approval | Stable |
+| 🔄 **Git-Diff Aware Scanning** | Only checks files changed since last commit | Beta |
+| 🔄 **PR Pre-flight Check** | Runs automatically before pull requests | Beta |
+| 🧪 **Onboarding Audit Mode** | Full repo scan for new contributors | Planned |
+
+<br/>
+
+---
+
+## 📂 Project Structure
 
 ```
 doc-drift-detector/
-├── SKILL.md              # Main skill instructions (required)
-├── README.md             # This file
-├── scripts/              # Helper scripts Claude can run
-│   ├── doc_drift_detector.py   # Core drift detection engine
-│   └── report_generator.py     # JSON/HTML report formatter
-├── references/           # Supporting documentation
-│   ├── drift-patterns.md     # Common drift pattern catalog
-│   └── severity-guide.md     # Classification severity definitions
-├── assets/               # Templates and configs
-│   └── doc-drift.config.json   # Example configuration file
-└── LICENSE               # MIT License
+│
+├── 📁 skill/
+│   ├── 📄 skill.md               ← Claude skill definition
+│   ├── 🐍 scanner.py             ← Core drift detection engine
+│   └── 🔧 fixer.py               ← Auto-fix module (Claude-powered)
+│
+├── 📁 prompts/
+│   ├── 💬 detect_prompt.txt      ← Detection system prompt
+│   └── ✏️  fix_prompt.txt         ← Rewrite system prompt
+│
+├── 📁 examples/
+│   ├── 🗂️  sample_project/        ← Demo repo with intentional drift
+│   └── 📊 sample_report.json     ← Example drift report output
+│
+├── 📁 tests/
+│   └── 🧪 test_scanner.py        ← Unit tests
+│
+├── 📄 requirements.txt
+├── 📄 SKILL.md                   ← Skill creator metadata
+└── 📖 README.md                  ← You are here!
 ```
+
+<br/>
 
 ---
 
-## Installation
+## 🧠 How It Works
 
-### Option 1 — Install via `.skill` file *(recommended)*
+**1️⃣ Trigger Detection**
 
-1. Download the `.skill` file from [Releases](../../releases)
-2. Open Claude and go to **Settings → Skills**
-3. Click **Install Skill** and upload the file
+You invoke the skill — via a natural language prompt, the `/doc-drift` command, or automatically before a PR. Claude loads the skill context and begins its analysis.
 
-### Option 2 — Manual install
+**2️⃣ Code Parsing**
 
-1. Clone this repo:
-```bash
-git clone https://github.com/your-username/doc-drift-detector.git
-```
+The scanner walks your repository, extracting public APIs, function signatures, class definitions, and module-level docstrings from your Python (and optionally JS/TS) source files.
 
-2. Copy the skill folder into your Claude skills directory:
-```bash
-cp -r doc-drift-detector/ ~/.claude/skills/
-```
+**3️⃣ Documentation Indexing**
 
-### Option 3 — Clone directly into your project
+Claude reads your documentation files — READMEs, wikis, inline docstrings, code examples in Markdown — and maps them to the source symbols they describe.
 
-```bash
-git clone https://github.com/your-username/doc-drift-detector.git
-cd doc-drift-detector
-# The skill is ready to use
-```
+**4️⃣ Drift Analysis**
+
+Using Claude Sonnet 4, each doc–code pair is compared semantically (not just textually). Claude identifies:
+- Signature mismatches in docstrings
+- Code blocks that no longer reflect real behavior
+- References to deleted or renamed symbols
+- Public symbols with zero documentation coverage
+
+**5️⃣ Report Generation**
+
+A structured drift report is produced, grouped by severity: 🔴 **Critical**, 🟡 **Warning**, 🟢 **Info**.
+
+**6️⃣ Optional Auto-Fix**
+
+With `--fix` mode enabled, Claude rewrites the stale documentation, shows you a diff, and awaits your approval before writing changes.
+
+<br/>
 
 ---
 
-## Usage
+## 💬 Example Prompts
 
-### Natural Language Prompts
+> 🗣️ *"Is the documentation up to date?"*
 
-Once installed, just ask Claude naturally:
+> 🗣️ *"/doc-drift scan src/ docs/"*
 
-> - *"Check if our README is still accurate"*
-> - *"Is the documentation up to date with the code?"*
-> - *"Scan our docs folder for stale references"*
-> - *"Find any outdated code examples in our documentation"*
-> - *"/doc-drift"*
+> 🗣️ *"Scan my README and check if the code examples still work."*
 
-### CLI Mode
+> 🗣️ *"Before I open this PR, check if anything in the docs is now stale."*
 
-For scripted or CI/CD usage, run the detection engine directly:
+> 🗣️ *"Find all public functions in utils.py that are missing docstrings."*
 
-```bash
-# Full repository scan
-python scripts/doc_drift_detector.py --scan-dir .
+> 🗣️ *"Run a full onboarding audit — I want a clean repo for new contributors."*
 
-# Scan specific paths
-python scripts/doc_drift_detector.py --scan-dir . --paths README.md docs/
+> 🗣️ *"Detect drift and auto-fix any stale docstrings, but ask me before saving."*
 
-# Focus on specific drift types
-python scripts/doc_drift_detector.py --scan-dir . --type stale-references
-python scripts/doc_drift_detector.py --scan-dir . --type missing-documentation
+<br/>
 
-# Output as JSON for CI pipelines
-python scripts/doc_drift_detector.py --scan-dir . --format json --fail-on critical
+---
 
-# Dry-run auto-fix (preview without applying)
-python scripts/doc_drift_detector.py --scan-dir . --auto-fix --dry-run
+## 📊 Sample Output
 
-# Apply safe auto-fixes
-python scripts/doc_drift_detector.py --scan-dir . --auto-fix --safe-only
+```
+🔍 Documentation Drift Report
+════════════════════════════════════════════
+📁 Scanned: 24 files  |  ⏱️ Time: 3.2s  |  🔗 Git: main@a3f92c1
+
+🔴 CRITICAL  (2 issues)
+  ✗ README.md:47 — Code example calls `connect(host, port)` but signature
+                    is now `connect(url, timeout=30)`
+  ✗ api/auth.py — `generate_token()` is public but has no docstring
+
+🟡 WARNING   (5 issues)
+  ⚠ docs/setup.md:12 — References `pip install old-package-name` (renamed)
+  ⚠ utils/parser.py:88 — Docstring mentions `--verbose` flag (removed)
+  ⚠ README.md:103 — Section "Legacy XML Support" describes removed feature
+  ⚠ core/client.py — 3 public methods undocumented: send(), retry(), close()
+  ⚠ docs/api.md:67 — Orphaned section: `Client.batch_send` no longer exists
+
+🟢 INFO      (3 issues)
+  ℹ changelog.md — 4 entries reference v0.x which is EOL
+  ℹ README.md — Badge links to old CI provider (Travis CI → GitHub Actions)
+  ℹ docs/config.md — Example config uses deprecated key `db_host`
+
+════════════════════════════════════════════
+🎯 Score: 71/100  |  Run with --fix to auto-repair 6 of 10 issues
 ```
 
-### CI/CD Integration
+<br/>
 
-Add to your GitHub Actions workflow:
+---
+
+## 🛠️ Configuration
+
+Create a `.doc-drift.yml` in your project root to customize behavior:
 
 ```yaml
-# .github/workflows/doc-drift.yml
-name: Documentation Drift Check
-on: [push, pull_request]
+# .doc-drift.yml
+scan:
+  source_dirs: ["src/", "lib/"]
+  doc_dirs: ["docs/", "README.md"]
+  languages: ["python", "typescript"]
+  ignore: ["**/migrations/**", "**/generated/**"]
 
-jobs:
-  doc-drift:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - name: Check documentation drift
-        run: |
-          python scripts/doc_drift_detector.py --format json --fail-on critical
+thresholds:
+  fail_on: critical          # critical | warning | any
+  min_score: 80              # 0–100 drift health score
+
+fix:
+  auto_fix: false            # require approval before writing
+  style: concise             # concise | verbose | numpy | google
+
+git:
+  enabled: true
+  scan_since: last_commit    # last_commit | last_tag | HEAD~5
 ```
 
----
-
-## What It Detects
-
-| Drift Type | Description | Example | Severity |
-|------------|-------------|---------|----------|
-| **Stale references** | Code mentions functions/files/APIs that no longer exist | README links to `src/legacy/`, `@deprecated` without timeline | Medium |
-| **Outdated examples** | Code samples in docs don't match actual API signatures | Doc shows `connect(host, port)` but code requires `connect(url, timeout, retry)` | High |
-| **Missing documentation** | New public APIs, functions, or features without docs | Exported function with no docstring, new CLI flag not in help text | Low |
-| **Contradictory docs** | Documentation says one thing, code does another | Comment says "returns null on error" but code throws exception | Critical |
-| **Orphaned documentation** | Docs describing code that was removed or renamed | Section about feature deleted 3 months ago | Medium |
-| **Version mismatch** | Docs reference specific versions that are outdated | "Requires Python 3.8+" but pyproject.toml says 3.10+ | Medium |
+<br/>
 
 ---
 
-## Examples
+## 🔗 Trigger Reference
 
-### Example 1 — Basic README audit
+| Trigger | When It Fires |
+|--------|---------------|
+| `"is the documentation up to date?"` | Natural language prompt |
+| `/doc-drift` | Slash command |
+| `--pre-pr` flag | Before opening a pull request |
+| Code file modified | Watches for file change events |
+| `onboarding-audit` | Full repo sweep for new contributors |
+| After major refactor | Keyword detection in commit messages |
 
-**Prompt:**
-> "Check if our README.md is still accurate to the current codebase."
-
-**Output:**
-```
-Documentation Drift Report
-═══════════════════════════════════════
-
-Files scanned: README.md, docs/, src/
-Drifts found: 4 (1 Critical, 2 High, 1 Medium)
-
-CRITICAL: README.md:45
-  Documented: "Call authenticate(username, password) to log in"
-  Actual:     authenticate(credentials: AuthCredentials) -> Token
-  Impact:     API consumer will write broken code
-  
-HIGH: README.md:72
-  Documented: curl -X POST /api/users -d '{"name":"test"}'
-  Actual:     Endpoint requires Authorization header and different payload
-  Impact:     Example will fail when copied
-
-MEDIUM: docs/setup.md:12
-  Referenced path: src/config/legacy.py
-  Status:         File deleted in commit a3f2b1c
-  
-LOW: src/api/handlers.py
-  Public function createWebhook() has no docstring
-
-Documentation coverage: 78%
-Estimated repair time: 15 minutes
-```
+<br/>
 
 ---
 
-### Example 2 — Pre-PR verification
+## 🤝 Contributing
 
-**Prompt:**
-> "Run a documentation drift check before I create this PR."
+Contributions, issues, and feature requests are welcome!
 
-**Output:** Structured drift report with file-level findings, severity classification, auto-fix suggestions, and a pass/fail recommendation for the PR gate.
+<div align="center">
 
----
+<a href="https://github.com/Zarl-prog">
+  <img src="https://github.com/Zarl-prog.png" width="60px" style="border-radius: 50%;" alt="Zarl-prog"/>
+  <br/>
+  <sub><b>Zarl-prog</b></sub>
+</a>
 
-### Example 3 — Onboarding audit
+<br/><br/>
 
-**Prompt:**
-> "Assess the documentation health of this repository for new developers."
+[![Fork](https://img.shields.io/badge/🍴%20Fork%20the%20Repo-181717?style=for-the-badge&logo=github)](https://github.com/Zarl-prog/doc-drift-detector/fork)
+[![Open Issue](https://img.shields.io/badge/🐛%20Open%20an%20Issue-red?style=for-the-badge&logo=github)](https://github.com/Zarl-prog/doc-drift-detector/issues/new)
+[![Submit PR](https://img.shields.io/badge/🚀%20Submit%20a%20PR-brightgreen?style=for-the-badge&logo=github)](https://github.com/Zarl-prog/doc-drift-detector/pulls)
 
-**Output:** Comprehensive audit covering documentation coverage percentage, stale sections, missing API docs, outdated onboarding instructions, and a prioritized improvement backlog.
+</div>
 
----
+Please read [CONTRIBUTING.md](CONTRIBUTING.md) before submitting changes. All contributors are expected to follow our [Code of Conduct](CODE_OF_CONDUCT.md).
 
-## Dependencies
-
-| Dependency | Version | Notes |
-|------------|---------|-------|
-| Python | 3.8+ | Required for detection scripts |
-| Claude | Sonnet 4+ | Recommended model for skill execution |
-| Git | 2.0+ | Optional, for commit reference resolution |
-
-No external Python packages required — the detection engine uses only the standard library.
+<br/>
 
 ---
 
-## Contributing
+## 📜 License
 
-Contributions are welcome!
+Distributed under the **MIT License**. See [`LICENSE`](LICENSE) for full details.
 
-1. Fork the repo
-2. Create a feature branch: `git checkout -b my-improvement`
-3. Edit `SKILL.md` with your changes or add new detection rules to `scripts/doc_drift_detector.py`
-4. Test with a few Claude prompts against a real codebase
-5. Open a Pull Request with a description of what you changed and why
-
-### Adding New Drift Detection Rules
-
-New rules can be added to `scripts/doc_drift_detector.py` following the existing pattern:
-
-```python
-class MyNewRule(DriftRule):
-    """Description of what this rule detects."""
-    
-    def check(self, doc_block, code_entity):
-        # Return DriftFinding or None
-        pass
-```
+<br/>
 
 ---
 
-## License
+<div align="center">
 
-MIT License — see [LICENSE](./LICENSE) for details.
+**Built with 🤍 and Claude Sonnet 4 by [Zarl-prog](https://github.com/Zarl-prog)**
 
----
+[![Made with Claude](https://img.shields.io/badge/Powered%20by-Claude%20Sonnet%204-blueviolet?style=flat-square&logo=anthropic)](https://www.anthropic.com)
+[![MIT License](https://img.shields.io/badge/License-MIT-yellow.svg?style=flat-square)](LICENSE)
+[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg?style=flat-square)](CONTRIBUTING.md)
+[![Maintained](https://img.shields.io/badge/Maintained-yes-green.svg?style=flat-square)](https://github.com/Zarl-prog/doc-drift-detector/graphs/commit-activity)
 
-*Documentation should be a living contract with your code, not a museum of past decisions.*
+*If this skill saved your docs, consider giving it a ⭐ — it helps more developers find it!*
+
+</div>
