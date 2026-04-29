@@ -1,0 +1,41 @@
+{
+  "scan_paths": {
+    "docs": ["README.md", "docs/", "CONTRIBUTING.md", "CHANGELOG.md"],
+    "code": ["src/", "lib/", "api/", "cmd/"]
+  },
+  "ignore_patterns": [
+    "**/test/**",
+    "**/__tests__/**",
+    "**/*.test.*",
+    "**/vendor/**",
+    "**/node_modules/**",
+    "**/.git/**",
+    "**/dist/**",
+    "**/build/**",
+    "**/coverage/**"
+  ],
+  "languages": {
+    "python": {
+      "docstring_style": "google",
+      "check_type_hints": true
+    },
+    "typescript": {
+      "check_jsdoc": true,
+      "check_tsd": true
+    },
+    "go": {
+      "check_godoc": true
+    }
+  },
+  "severity_thresholds": {
+    "critical_fail": true,
+    "high_warn": true,
+    "medium_info": true,
+    "low_skip": false
+  },
+  "auto_fix": {
+    "enabled": true,
+    "safe_only": true,
+    "backup_docs": true
+  }
+}
